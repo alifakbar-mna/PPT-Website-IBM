@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100e1e">
+  <meta name="description" content="Presentasi studi komparatif Bake in Time G-Walk dan Space Time Tunjungan Surabaya.">
+  <title>Studi Komparatif: Bake in Time G-Walk &amp; Space Time Tunjungan Surabaya</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="chapters.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <canvas id="scenery" aria-hidden="true"></canvas>
+  <main class="slide">
+    <section id="intro" class="screen intro-screen" aria-labelledby="intro-title">
+    <div class="composition">
+      <header class="cover">
+        <p class="subject">AFL-3 <span></span> CREATIVE BUSINESS MANAGEMENT</p>
+        <h1 id="intro-title" tabindex="-1"><span class="lead">Studi Komparatif<span class="colon">:</span></span>
+          <span class="business bake">Bake in Time G-Walk</span>
+          <span class="business space"><i>&amp;</i> Space Time Tunjungan Surabaya</span>
+        </h1>
+      </header>
+      <section class="team" aria-labelledby="team-title">
+        <h2 id="team-title">Anggota tim</h2>
+        <ul class="roster">
+          <li class="member">
+            <span class="monogram" aria-hidden="true">CJ</span>
+            <div><h3>Cleove Edricka Josse</h3><p>1016012510227</p></div>
+          </li>
+          <li class="member">
+            <span class="monogram" aria-hidden="true">FV</span>
+            <div><h3>Fransiska Veulanouva</h3><p>1016012510093</p></div>
+          </li>
+          <li class="member">
+            <span class="monogram" aria-hidden="true">IP</span>
+            <div><h3>Imel Stephanie Putri</h3><p>1016012510372</p></div>
+          </li>
+          <li class="member">
+            <span class="monogram" aria-hidden="true">RG</span>
+            <div><h3>Revin Gosandy</h3><p>1016012510393</p></div>
+          </li>
+        </ul>
+      </section>
+    </div>
+    </section>
+    <section id="brands" class="screen brands-screen" aria-labelledby="brands-title" hidden inert>
+      <header class="brands-heading">
+        <p class="subject">AFL-3 <span></span> STUDI KOMPARATIF</p>
+        <h2 id="brands-title" tabindex="-1">Dua brand, <em>dua pengalaman.</em></h2>
+        <p id="brand-instructions">Arahkan kursor atau pilih Profil untuk membaca ringkasan. Pilih kartunya untuk masuk ke Bab 1.</p>
+      </header>
+      <div class="brand-grid">
+        <div class="brand-tile">
+        <button class="brand-card bake-card" data-brand="bake" aria-label="Buka Bab 1 Bake in Time Surabaya" type="button">
+          <span class="card-rotor">
+            <span class="card-face card-front" aria-hidden="true">
+              <span class="card-art" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="brand-location">SURABAYA <span></span> G-WALK</span>
+              <img class="brand-logo" src="assets/bake-in-time.jpg" alt="">
+              <span class="brand-name">Bake in Time</span>
+              <span class="brand-category">DIY baking studio</span>
+              <span class="flip-mark" aria-hidden="true">↻</span>
+            </span>
+            <span class="card-face card-back" aria-hidden="true">
+              <span class="brand-location">G-WALK · SURABAYA</span>
+              <span class="profile-title">Bake in Time</span>
+              <span id="bake-profile" class="profile-text">Studio DIY baking di G-Walk, Surabaya. Pengunjung bisa membuat kue atau roti sendiri dengan bimbingan staf.</span>
+            </span>
+          </span>
+        </button>
+        <button class="profile-control" type="button" aria-controls="bake-profile" aria-pressed="false" aria-label="Balik kartu profil Bake in Time">Profil</button>
+        </div>
+        <div class="brand-tile">
+        <button class="brand-card space-card" data-brand="space" aria-label="Buka Bab 1 Space &amp; Time Cube Surabaya" type="button">
+          <span class="card-rotor">
+            <span class="card-face card-front" aria-hidden="true">
+              <span class="card-art" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="brand-location">SURABAYA <span></span> TUNJUNGAN PLAZA 6</span>
+              <img class="brand-logo" src="assets/space-time-cube.jpg" alt="">
+              <span class="brand-name">Space &amp; Time Cube</span>
+              <span class="brand-category">Seni digital imersif</span>
+              <span class="flip-mark" aria-hidden="true">↻</span>
+            </span>
+            <span class="card-face card-back" aria-hidden="true">
+              <span class="brand-location">TUNJUNGAN PLAZA 6 · SURABAYA</span>
+              <span class="profile-title">Space &amp; Time Cube</span>
+              <span id="space-profile" class="profile-text">Ruang seni digital imersif di Tunjungan Plaza 6. Pengunjung menjelajahi instalasi visual, efek cahaya, dan elemen interaktif.</span>
+            </span>
+          </span>
+        </button>
+        <button class="profile-control" type="button" aria-controls="space-profile" aria-pressed="false" aria-label="Balik kartu profil Space &amp; Time Cube">Profil</button>
+        </div>
+      </div>
+    </section>
+    <footer class="controls" aria-label="Kontrol presentasi">
+      <button id="replay" type="button"><span aria-hidden="true">↻</span> Putar ulang perkenalan</button>
+      <button id="brand-menu" type="button" hidden>Pilihan brand</button>
+      <button id="motion" type="button" aria-pressed="false">Jeda animasi</button>
+      <nav class="slide-controls" aria-label="Navigasi slide">
+        <button id="previous" type="button" aria-label="Slide sebelumnya" disabled>←</button>
+        <span id="slide-number" aria-live="polite">1 / 2</span>
+        <button id="next" type="button">Lanjut →</button>
+      </nav>
+    </footer>
+  </main>
+</body>
+</html>
