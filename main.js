@@ -300,12 +300,14 @@ const brandScreen = document.querySelector('#brands');
 const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
 const brandMenu = document.querySelector('#brand-menu');
+const documentationMenu = document.querySelector('#documentation-menu');
 const slideNumber = document.querySelector('#slide-number');
 const screens = new Map([['intro', intro], ['brands', brandScreen]]);
 let current = 'intro';
 let movingSlide = false;
 let screenEffects = [];
 const flipCards = new Map();
+const galleries = new Map();
 
 function bakeChefStage() {
   return `<div class="chef-stage" role="group" aria-label="Karakter chef Bake In Time">
@@ -413,6 +415,10 @@ for (const [brandId, brand] of Object.entries(brands)) {
     brandScreen.after(screen);
     screens.set(id, screen);
   });
+  const gallery = createDocumentation(brandId, brand.name);
+  brandScreen.after(gallery.screen);
+  screens.set(gallery.screen.id, gallery.screen);
+  galleries.set(gallery.screen.id, gallery);
 }
 
 function createFlip(card) {
@@ -516,6 +522,7 @@ for (const card of document.querySelectorAll('.brand-card')) {
 }
 
 function syncPresentationMotion() {
+  galleries.get(current)?.setMotion(!paused);
   if (!paused) return;
   flipCards.forEach(flip => flip.settle());
   screenEffects.forEach(effect => effect.finish());
@@ -525,10 +532,11 @@ function navigateFrom(id) {
   if (id === 'intro') return { back: null, nextId: 'brands', count: '1 / 2' };
   if (id === 'brands') return { back: 'intro', nextId: null, count: '2 / 2' };
   const { brand, chapter } = screens.get(id).dataset;
+  if (galleries.has(id)) return { back: `${brand}-3`, nextId: null, count: 'Dokumentasi' };
   const index = Number(chapter);
   return {
     back: index === 1 ? 'brands' : `${brand}-${index - 1}`,
-    nextId: index === 3 ? null : `${brand}-${index + 1}`,
+    nextId: index === 3 ? `${brand}-docs` : `${brand}-${index + 1}`,
     count: `Bab ${index} / 3`
   };
 }
@@ -539,6 +547,9 @@ function updateNavigation() {
   previous.disabled = movingSlide || !back;
   next.disabled = movingSlide || !nextId;
   next.hidden = !nextId;
+  next.textContent = galleries.has(nextId) ? 'Dokumentasi →' : 'Lanjut →';
+  documentationMenu.hidden = !inChapters || galleries.has(current) || galleries.has(nextId);
+  documentationMenu.disabled = movingSlide;
   brandMenu.hidden = !inChapters;
   brandMenu.disabled = movingSlide;
   replay.hidden = current !== 'intro';
@@ -593,6 +604,8 @@ function flyTitle(source, target, sourceGeometry) {
 async function showSlide(id, selectedBrand) {
   if (movingSlide || current === id || !screens.has(id)) return;
   const outgoing = screens.get(current);
+  const outgoingGallery = galleries.get(current);
+  const incomingGallery = galleries.get(id);
   const incoming = screens.get(id);
   const direction = navigateFrom(current).back === id || id === 'brands' && current !== 'intro' ? -1 : 1;
   const returnBrand = id === 'brands' ? outgoing.dataset.brand : undefined;
@@ -600,6 +613,7 @@ async function showSlide(id, selectedBrand) {
   const sourceTitle = selectedBrand ? flip.currentTitle() : returnBrand ? outgoing.querySelector('.chapter-title') : null;
   const sourceGeometry = sourceTitle && !paused ? titleGeometry(sourceTitle) : null;
   movingSlide = true;
+  outgoingGallery?.close();
   if (selectedBrand) flip.freeze();
   stopIntro();
   outgoing.inert = true;
@@ -633,6 +647,7 @@ async function showSlide(id, selectedBrand) {
   }
 
   outgoing.hidden = true;
+  outgoingGallery?.release();
   screenEffects.forEach(effect => effect.cancel());
   screenEffects = [];
   flight?.finish();
@@ -641,6 +656,7 @@ async function showSlide(id, selectedBrand) {
   incoming.inert = false;
   movingSlide = false;
   if (id === 'intro') playIntro();
+  incomingGallery?.open(!paused);
   updateNavigation();
   incoming.querySelector('[tabindex="-1"]').focus({ preventScroll: true });
 }
@@ -648,8 +664,10 @@ async function showSlide(id, selectedBrand) {
 previous.addEventListener('click', () => showSlide(navigateFrom(current).back));
 next.addEventListener('click', () => showSlide(navigateFrom(current).nextId));
 brandMenu.addEventListener('click', () => showSlide('brands'));
+documentationMenu.addEventListener('click', () => showSlide(screens.get(current).dataset.brand + '-docs'));
 document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && event.target?.closest?.('select, video')) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     const { back, nextId } = navigateFrom(current);
