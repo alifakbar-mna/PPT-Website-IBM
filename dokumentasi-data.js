@@ -1,6 +1,26 @@
 const documentationItems = {
   "bake": [
     {
+      "type": "photo",
+      "number": 1,
+      "file": "photo-B-1.jpeg"
+    },
+    {
+      "type": "photo",
+      "number": 2,
+      "file": "photo-B-2.jpeg"
+    },
+    {
+      "type": "photo",
+      "number": 3,
+      "file": "photo-B-3.jpeg"
+    },
+    {
+      "type": "photo",
+      "number": 4,
+      "file": "photo-B-4.jpeg"
+    },
+    {
       "type": "video",
       "number": 1,
       "file": "video-B-1.mp4"
@@ -9,6 +29,21 @@ const documentationItems = {
       "type": "video",
       "number": 2,
       "file": "video-B-2.mp4"
+    },
+    {
+      "type": "video",
+      "number": 3,
+      "file": "video-B-3.mp4"
+    },
+    {
+      "type": "video",
+      "number": 4,
+      "file": "video-B-4.mp4"
+    },
+    {
+      "type": "video",
+      "number": 5,
+      "file": "video-B-5.mp4"
     }
   ],
   "space": [
