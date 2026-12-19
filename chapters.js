@@ -10,11 +10,7 @@ const brands = {
     location: 'G-Walk · Surabaya',
     chapters: [
       null,
-      [
-        ['Experience Economy', 'Educational melalui praktik resep. Entertainment hadir saat membuat bersama, escapist lewat peran sebagai baker, dan esthetic dari penataan serta hasil baking.'],
-        ['Co-creation', 'Pilihan resep, cara peserta mengikuti proses, dan hasil yang dibuat sendiri membentuk nilai setiap sesi.'],
-        ['Harga & pemasaran', 'Uji daya tarik paket berdua dan sesi kelompok. Proses serta hasil buatan pelanggan bisa menjadi konten organik.']
-      ],
+      null,
       [
         ['Instruksi pemula', 'Jika banyak peserta berhenti di langkah yang sama, uji kartu resep visual. Ukur permintaan bantuan per sesi.'],
         ['Waktu tunggu alat', 'Jika alat dipakai bersamaan, uji pengaturan giliran berdasarkan resep. Catat durasi antrean sebelum dan sesudah.'],
@@ -26,16 +22,8 @@ const brands = {
     name: 'Space & Time Cube',
     location: 'Tunjungan Plaza 6 · Surabaya',
     chapters: [
-      [
-        ['Konsep bisnis', 'Ruang seni digital imersif. Pengunjung bergerak melalui instalasi visual, cahaya, dan elemen interaktif.'],
-        ['Nilai bagi pelanggan', 'Eksplorasi ruang dan pengalaman visual yang dapat dinikmati bersama atau didokumentasikan.'],
-        ['Anatomi bisnis', 'Instalasi, konten digital, dan staf mendukung kunjungan bertiket. Cek jenis akses dan paket dari bukti transaksi.']
-      ],
-      [
-        ['Experience Economy', 'Esthetic dari komposisi visual dan escapist dari eksplorasi ruang. Proyeksi memberi entertainment, sementara penjelasan karya dapat menambah unsur educational.'],
-        ['Co-creation', 'Pengunjung memilih rute, cara berinteraksi dengan instalasi, dan sudut pengambilan foto.'],
-        ['Harga & pemasaran', 'Uji paket keluarga atau komunitas. Amati apakah unggahan foto dan video pengunjung membantu promosi organik.']
-      ],
+      null,
+      null,
       [
         ['Antrean instalasi', 'Jika antrean terkonsentrasi di zona foto tertentu, uji alokasi masuk per slot dan ukur waktu tunggu.'],
         ['Orientasi pengunjung', 'Jika pengunjung sering bertanya arah, uji peta rute dan instruksi interaksi. Catat pertanyaan per slot.'],
@@ -119,3 +107,141 @@ const bakeChapterOne = {
     }
   ]
 };
+
+const bakeChapterTwo = [
+  {
+    tab: 'Experience Economy',
+    title: 'The Experience Economy (Pine & Gilmore)',
+    points: [
+      ['Educational', 'Pelanggan belajar menyiapkan bahan, mengolah adonan, hingga menghias kue dengan arahan instruktur. Ini dimensi yang paling menonjol.'],
+      ['Entertainment', 'Aktivitas baking menjadi hiburan yang bisa dilakukan bersama teman atau pasangan.'],
+      ['Escapist', 'Pelanggan mencoba peran baker dalam suasana kelas yang berbeda dari rutinitas sehari-hari.'],
+      ['Esthetic', 'Studio tertata rapi, peralatan baking lengkap, dan dekorasi kue menarik secara visual.']
+    ],
+    analysis: 'DIY Baking Lab menggabungkan belajar, hiburan, dan kreativitas dalam pengalaman membuat kue secara langsung.'
+  },
+  {
+    tab: 'Co-Creation',
+    title: 'Value Co-Creation & Interaktivitas',
+    points: [
+      ['Peran pelanggan', 'Pelanggan ikut membuat dan menghias kue sesuai kreativitasnya. Setiap hasil punya sentuhan personal dan bisa dibawa pulang.'],
+      ['Peran studio', 'Instruktur memberi panduan, studio menyediakan alat baking, dan referensi desain di tablet membantu proses dekorasi.']
+    ],
+    analysis: 'Keterlibatan dalam proses produksi memberi pelanggan pengalaman, keterampilan, dan kepuasan saat menikmati karya sendiri.'
+  },
+  {
+    tab: 'Pendapatan & Harga',
+    title: 'Arsitektur Pendapatan & Strategi Harga',
+    points: [
+      ['Kelas baking', 'Pendapatan utama berasal dari kelas membuat cookies dan cupcake serta kelas menghias kue. Tarif bervariasi menurut aktivitas, bahan, dan fasilitas.'],
+      ['Kisaran publikasi November 2025', 'Kabarjagad melaporkan kisaran sekitar Rp150.000–Rp350.000. Angka ini merupakan referensi historis dan perlu dikonfirmasi untuk harga aktual.'],
+      ['Potensi B2C', 'Kelas individu serta paket berdua, teman, keluarga, atau kelompok.'],
+      ['Potensi B2B', 'Kerja sama dengan sekolah, komunitas, dan perusahaan untuk edukasi, workshop, atau team building.']
+    ],
+    analysis: 'Pelanggan membayar pengalaman praktik, termasuk bahan, fasilitas, pendampingan instruktur, dan hasil kue.',
+    source: { title: 'Kabarjagad, 9 November 2025', url: 'https://www.kabarjagad.id/jatim/surabaya/mendadak-chef-bersama-peduly-surabaya-di-bake-in-time/' }
+  },
+  {
+    tab: 'Pemasaran & Virality',
+    title: 'Mesin Pemasaran & Virality',
+    points: [
+      ['Proses dan hasil karya', 'Pelanggan dapat merekam kegiatan baking dan dekorasi. Desain personal serta kemasan hasil kue memberi bahan untuk konten.'],
+      ['Instagram & TikTok', 'Foto dan video dari pelanggan membantu calon pengunjung memahami konsep DIY Baking Lab sebelum berkunjung.']
+    ],
+    analysis: 'User-Generated Content (UGC) berpotensi menjadi promosi organik. Karya yang unik dan pengalaman yang menyenangkan memberi pelanggan alasan untuk membagikannya.'
+  }
+];
+
+const spaceChapterOne = {
+  narrative: [{
+    label: 'Ringkasan bisnis',
+    title: 'Hiburan Digital Imersif',
+    paragraphs: ['Model bisnis Space & Time Cube berfokus pada pengalaman visual, eksplorasi ruangan tematik, dan interaksi dengan teknologi. Pengunjung menikmati instalasi digital, permainan cahaya, spot foto, dan Fantasy Cinema di Tunjungan Plaza 6.']
+  }],
+  blocks: [
+    {
+      key: 'segments', title: 'Customer Segments', label: 'Segmen Pelanggan',
+      detail: 'Anak-anak, remaja, mahasiswa, keluarga, pasangan, kelompok teman, serta wisatawan yang mencari hiburan digital interaktif, rekreasi indoor, dan spot foto bersama orang terdekat.'
+    },
+    {
+      key: 'value', title: 'Value Propositions', label: 'Proposisi Nilai',
+      detail: 'Hiburan digital imersif melalui ruangan tematik, permainan cahaya, instalasi digital, efek 3D, spot foto, dan Fantasy Cinema. Pengalaman ini menggabungkan hiburan, eksplorasi, teknologi, dan fotografi.'
+    },
+    {
+      key: 'channels', title: 'Channels', label: 'Saluran',
+      detail: 'Instagram dan TikTok untuk promosi, website untuk informasi wahana, serta Traveloka dan GOERS untuk informasi atau pembelian tiket. Pengalaman berlangsung di Tunjungan Plaza 6.'
+    },
+    {
+      key: 'relationships', title: 'Customer Relationships', label: 'Hubungan Pelanggan',
+      detail: 'Pelayanan staf, informasi wahana, dan ruang untuk eksplorasi mandiri. Di media sosial, konten pengunjung dan informasi promosi menjaga interaksi dan berpotensi mendorong kunjungan ulang atau rekomendasi.'
+    },
+    {
+      key: 'revenue', title: 'Revenue Streams', label: 'Arus Pendapatan',
+      detail: 'Pendapatan berasal dari tiket Main Exhibition Hall, Fantasy Cinema, atau paket kombinasi. Saat kunjungan, tiket weekday Rp230.000 per orang mencakup Main Hall dan Fantasy Cinema dengan akses all day. Paket kelompok, komunitas, dan acara khusus menjadi potensi tambahan.'
+    },
+    {
+      key: 'resources', title: 'Key Resources', label: 'Sumber Daya Utama',
+      detail: 'Lokasi di Tunjungan Plaza 6, instalasi seni digital, layar, pencahayaan, efek 3D, Fantasy Cinema, staf operasional dan teknisi, konten visual digital, website, serta media sosial.'
+    },
+    {
+      key: 'activities', title: 'Key Activities', label: 'Aktivitas Utama',
+      detail: 'Mengoperasikan ruangan dan instalasi, menjaga kualitas pengalaman visual, merawat fasilitas dan perangkat, melayani pengunjung, mengelola tiket, serta menjalankan pemasaran digital.'
+    },
+    {
+      key: 'partners', title: 'Key Partnerships', label: 'Mitra Utama',
+      detail: 'Pengelola Tunjungan Plaza, penyedia teknologi digital, pemasok instalasi visual, platform tiket Traveloka dan GOERS, serta mitra promosi dan content creator.'
+    },
+    {
+      key: 'cost', title: 'Cost Structure', label: 'Struktur Biaya',
+      detail: 'Sewa lokasi, pengadaan dan perawatan teknologi, listrik, operasional fasilitas, gaji staf dan teknisi, pengembangan konten visual, kebersihan, keamanan, promosi, dan kerja sama platform tiket.'
+    }
+  ]
+};
+
+const spaceChapterTwo = [
+  {
+    tab: 'Experience Economy',
+    title: 'The Experience Economy (Pine & Gilmore)',
+    points: [
+      ['Esthetic', 'Desain ruangan, permainan cahaya, instalasi digital, dan spot foto membentuk daya tarik visual.'],
+      ['Escapist', 'Eksplorasi ruangan bertema membawa pengunjung masuk ke suasana fantasi yang berbeda dari rutinitas.'],
+      ['Entertainment', 'Tim mencoba Fantasy Cinema dengan efek 3D dan tempat duduk khusus untuk sekitar 16 orang.'],
+      ['Educational', 'Aspek pembelajaran dapat dikembangkan melalui informasi tentang instalasi dan teknologi visual.']
+    ],
+    analysis: 'Esthetic dan Escapist paling menonjol karena pengunjung menikmati suasana sekaligus menjelajahi ruang imersif.'
+  },
+  {
+    tab: 'Co-Creation',
+    title: 'Value Co-Creation & Interaktivitas',
+    points: [
+      ['Eksplorasi ruangan', 'Pengunjung memilih ruangan dan spot yang ingin dikunjungi serta menentukan aktivitas yang dinikmati.'],
+      ['Konten pengunjung', 'Pengunjung membuat foto dan video dari sudut dan latar yang mereka pilih sendiri.']
+    ],
+    analysis: 'Pengalaman dibentuk oleh pilihan rute, aktivitas, dan cara pengunjung mendokumentasikan kunjungan.'
+  },
+  {
+    tab: 'Pendapatan & Harga',
+    title: 'Arsitektur Pendapatan & Strategi Harga',
+    points: [
+      ['Tiket kunjungan', 'Saat observasi, tiket weekday Rp230.000 per orang mencakup Main Hall dan Fantasy Cinema, dengan akses all day.'],
+      ['Potensi B2C dan B2B', 'Tiket individu dan kelompok menjadi jalur B2C. Kunjungan sekolah, perusahaan, dan komunitas berpotensi menjadi jalur B2B.']
+    ],
+    analysis: 'Nilai paket bagi tim datang dari gabungan eksplorasi berbagai spot dan pengalaman Fantasy Cinema dalam satu tiket.'
+  },
+  {
+    tab: 'Pemasaran & Virality',
+    title: 'Mesin Pemasaran & Virality',
+    points: [
+      ['Spot yang mudah dibagikan', 'Ruangan tematik dan pencahayaan memberi pengunjung banyak pilihan latar untuk foto dan video.'],
+      ['User-Generated Content', 'Konten yang dibagikan pengunjung melalui Instagram dan TikTok dapat memperkenalkan pengalaman wahana kepada calon pengunjung.']
+    ],
+    analysis: 'Desain visual mendukung promosi organik dengan memberi pengunjung alasan untuk merekam dan membagikan kunjungannya.'
+  }
+];
+
+const finalComparison = [
+  ['Pengalaman utama', 'Belajar dan berkreasi lewat DIY baking.', 'Menjelajahi instalasi seni dan hiburan digital.'],
+  ['Peran pelanggan', 'Membuat dan menghias kue sendiri.', 'Memilih rute, berinteraksi, dan mengambil foto atau video.'],
+  ['Pendapatan utama', 'Biaya kelas baking, bahan, dan fasilitas dalam paket.', 'Tiket Main Hall, Fantasy Cinema, atau paket kombinasi.'],
+  ['Promosi organik', 'Konten proses baking dan hasil karya pelanggan.', 'Konten spot foto, pencahayaan, dan ruangan tematik.']
+];

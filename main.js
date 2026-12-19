@@ -302,12 +302,117 @@ const next = document.querySelector('#next');
 const brandMenu = document.querySelector('#brand-menu');
 const documentationMenu = document.querySelector('#documentation-menu');
 const slideNumber = document.querySelector('#slide-number');
+const slideFooter = document.querySelector('.controls');
 const screens = new Map([['intro', intro], ['brands', brandScreen]]);
 let current = 'intro';
 let movingSlide = false;
 let screenEffects = [];
 const flipCards = new Map();
 const galleries = new Map();
+const completedBrands = new Set();
+const chapterEntryBack = new Map();
+const galleryEntryBack = new Map();
+let closingBack = 'brands';
+
+const interactionEffects = new Set();
+
+function playInteraction(element, keyframes, options) {
+  const effect = element.animate(keyframes, options);
+  interactionEffects.add(effect);
+  const finished = effect.finished.catch(() => {}).finally(() => interactionEffects.delete(effect));
+  return { effect, finished };
+}
+
+function createContentTransition(container, { resize = false } = {}) {
+  let pending;
+  let running;
+
+  async function drain() {
+    while (pending) {
+      if (paused || !container.animate || !container.offsetHeight) {
+        const { update } = pending;
+        pending = undefined;
+        update();
+        continue;
+      }
+
+      const firstDirection = pending.direction;
+      const moveOut = playInteraction(container, [
+        { opacity: 1, transform: 'translate(0, 0)' },
+        { opacity: .05, transform: `translate(${-firstDirection * 12}px, 4px)` }
+      ], { duration: 145, easing: 'ease-in', fill: 'both' });
+      await moveOut.finished;
+
+      const { update, direction } = pending;
+      pending = undefined;
+      const fromHeight = resize ? container.offsetHeight : 0;
+      update();
+      if (paused || !container.offsetHeight) {
+        moveOut.effect.cancel();
+        continue;
+      }
+
+      const toHeight = resize ? container.offsetHeight : 0;
+      const moveIn = playInteraction(container, [
+        { opacity: .05, transform: `translate(${direction * 16}px, 7px)` },
+        { opacity: 1, transform: 'translate(0, 0)' }
+      ], { duration: 290, easing: 'cubic-bezier(.18,.72,.25,1)', fill: 'both' });
+      moveOut.effect.cancel();
+
+      const effects = [moveIn];
+      if (fromHeight !== toHeight) {
+        container.classList.add('motion-resizing');
+        effects.push(playInteraction(container, [
+          { height: fromHeight + 'px' }, { height: toHeight + 'px' }
+        ], { duration: 310, easing: 'cubic-bezier(.22,.66,.27,1)', fill: 'both' }));
+      }
+      await Promise.all(effects.map(({ finished }) => finished));
+      effects.forEach(({ effect }) => effect.cancel());
+      container.classList.remove('motion-resizing');
+    }
+  }
+
+  function run() {
+    running ||= Promise.resolve().then(drain).finally(() => {
+      running = undefined;
+      if (pending) return run();
+    });
+    return running;
+  }
+
+  return (update, direction = 0) => {
+    pending = { update, direction };
+    return run();
+  };
+}
+
+function connectPanelTabs(buttons, container, grid) {
+  const panels = buttons.map(button => grid.querySelector('#' + button.getAttribute('aria-controls')));
+  const swap = createContentTransition(container, { resize: true });
+  let currentTab = panels.findIndex(panel => !panel.hidden);
+  let requestedTab = currentTab;
+
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      if (index === requestedTab) return;
+      requestedTab = index;
+      buttons.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === index)));
+      return swap(() => {
+        panels.forEach((panel, i) => { panel.hidden = i !== index; });
+        currentTab = index;
+      }, Math.sign(index - currentTab));
+    });
+    button.addEventListener('keydown', event => {
+      const distance = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+      if (!distance || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const nextTab = buttons[(index + distance + buttons.length) % buttons.length];
+      nextTab.focus();
+      nextTab.click();
+    });
+  });
+}
 
 function bakeChefStage() {
   return `<div class="chef-stage" role="group" aria-label="Karakter chef Bake In Time">
@@ -320,61 +425,80 @@ function bakeChefStage() {
   </div>`;
 }
 
-function buildBakeChapterOne(grid) {
-  const { narrative, blocks } = bakeChapterOne;
+function buildChapterOne(grid, brandId) {
+  const isBake = brandId === 'bake';
+  const { narrative, blocks } = isBake ? bakeChapterOne : spaceChapterOne;
+  const defaultView = isBake ? 0 : narrative.length;
+  const detailId = brandId + '-bmc-detail';
   const views = [...narrative.map(({ label }) => label), 'Matriks BMC'];
   const layoutOrder = ['partners', 'activities', 'value', 'relationships', 'segments', 'resources', 'channels', 'cost', 'revenue'];
   const orderedBlocks = layoutOrder.map(key => blocks.find(block => block.key === key));
   grid.className = 'chapter-content bake-bmc';
   grid.innerHTML = `
     <nav class="bmc-nav" aria-label="Bagian Bab 1">
-      ${views.map((label, index) => `<button type="button" aria-pressed="${index === 0}" aria-controls="bake-view-${index}">${label}</button>`).join('')}
+      ${views.map((label, index) => `<button type="button" aria-pressed="${index === defaultView}" aria-controls="${brandId}-view-${index}">${label}</button>`).join('')}
     </nav>
-    ${narrative.map(({ title, subtitle, paragraphs }, index) => `<article class="chapter-topic bmc-story${index === 0 ? ' bmc-opening' : ''}" id="bake-view-${index}" ${index ? 'hidden' : ''}>
-      ${index === 0 ? '<div class="bmc-opening-copy">' : ''}
+    <div class="chapter-panels">
+    ${narrative.map(({ title, subtitle, paragraphs }, index) => `<article class="chapter-topic bmc-story${isBake && index === 0 ? ' bmc-opening' : ''}" id="${brandId}-view-${index}" ${index === defaultView ? '' : 'hidden'}>
+      ${isBake && index === 0 ? '<div class="bmc-opening-copy">' : ''}
       <h3>${title}</h3>${subtitle ? `<p class="bmc-subtitle">${subtitle}</p>` : ''}
       ${paragraphs.map(text => `<p>${text}</p>`).join('')}
-      ${index === 0 ? `</div>${bakeChefStage()}` : ''}
+      ${isBake && index === 0 ? `</div>${bakeChefStage()}` : ''}
     </article>`).join('')}
-    <div class="bmc-layout" id="bake-view-${narrative.length}" hidden>
+    <div class="bmc-layout" id="${brandId}-view-${narrative.length}" ${defaultView === narrative.length ? '' : 'hidden'}>
       <div class="bmc-matrix" role="group" aria-label="Sembilan blok Business Model Canvas">
-        ${orderedBlocks.map(({ key, label }) => `<button type="button" data-block="${key}" aria-pressed="${key === 'value'}" aria-controls="bake-bmc-detail">${label}</button>`).join('')}
+        ${orderedBlocks.map(({ key, label }) => `<button type="button" data-block="${key}" aria-pressed="${key === 'value'}" aria-controls="${detailId}">${label}</button>`).join('')}
       </div>
-      <article id="bake-bmc-detail" class="chapter-topic bmc-detail" aria-live="polite" aria-atomic="true">
+      <article id="${detailId}" class="chapter-topic bmc-detail" aria-live="polite" aria-atomic="true">
         <h3></h3><p class="bmc-subtitle"></p><p></p>
       </article>
-    </div>`;
+    </div></div>`;
   const tabs = [...grid.querySelectorAll('.bmc-nav button')];
-  const tabPanels = tabs.map(tab => grid.querySelector('#' + tab.getAttribute('aria-controls')));
+  connectPanelTabs(tabs, grid.querySelector('.chapter-panels'), grid);
   const buttons = [...grid.querySelectorAll('.bmc-matrix button')];
-  const detail = grid.querySelector('#bake-bmc-detail');
+  const detail = grid.querySelector('#' + detailId);
   const [subtitle, copy] = detail.querySelectorAll('p');
-  let effect;
+  const swapDetail = createContentTransition(detail, { resize: true });
+  let selected = 'value';
 
-  function reveal(element) {
-    effect?.cancel();
-    if (!paused && element.animate) effect = element.animate([
-      { opacity: .25, transform: 'translateY(7px)' },
-      { opacity: 1, transform: 'translateY(0)' }
-    ], { duration: 245, easing: 'ease-out' });
-  }
-
-  function showBlock(block, animate = true) {
-    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.block === block.key)));
+  function renderBlock(block) {
     detail.querySelector('h3').textContent = block.title;
     subtitle.textContent = block.label;
     copy.textContent = block.detail;
-    if (animate) reveal(detail);
   }
 
-  showBlock(blocks.find(block => block.key === 'value'), false);
-  tabs.forEach((tab, index) => tab.addEventListener('click', () => {
-    if (!tabPanels[index].hidden) return;
-    tabs.forEach((button, i) => button.setAttribute('aria-pressed', String(index === i)));
-    tabPanels.forEach((panel, i) => { panel.hidden = index !== i; });
-    reveal(tabPanels[index]);
+  renderBlock(blocks.find(block => block.key === selected));
+  buttons.forEach(button => button.addEventListener('click', () => {
+    const key = button.dataset.block;
+    if (key === selected) return;
+    const direction = Math.sign(layoutOrder.indexOf(key) - layoutOrder.indexOf(selected));
+    selected = key;
+    buttons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+    return swapDetail(() => renderBlock(blocks.find(block => block.key === key)), direction);
   }));
-  buttons.forEach(button => button.addEventListener('click', () => showBlock(blocks.find(block => block.key === button.dataset.block))));
+}
+
+function buildChapterTwo(grid, brandId) {
+  const prefix = brandId + '-analysis-';
+  const topics = brandId === 'bake' ? bakeChapterTwo : spaceChapterTwo;
+  grid.className = 'chapter-content chapter-comparison';
+  grid.innerHTML = `
+    <nav class="bmc-nav comparison-nav" aria-label="Topik Bab 2">
+      ${topics.map(({ tab }, index) => `<button type="button" aria-pressed="${index === 0}" aria-controls="${prefix}${index}">${tab}</button>`).join('')}
+    </nav>
+    <div class="chapter-panels">
+    ${topics.map((topic, index) => `<section class="comparison-panel" id="${prefix}${index}" ${index ? 'hidden' : ''}>
+      <h3>${topic.title}</h3>
+      <div class="comparison-cards">
+        ${topic.points.map(([title, copy]) => `<article class="chapter-topic comparison-card" data-comparison-brand="${brandId}">
+          <h4>${title}</h4><p>${copy}</p>
+        </article>`).join('')}
+      </div>
+      <p class="comparison-takeaway"><strong>Analisis</strong> ${topic.analysis}
+        ${topic.source ? `<a class="comparison-source" href="${topic.source.url}" target="_blank" rel="noopener noreferrer">${topic.source.title} ↗</a>` : ''}
+      </p>
+    </section>`).join('')}</div>`;
+  connectPanelTabs([...grid.querySelectorAll('.comparison-nav button')], grid.querySelector('.chapter-panels'), grid);
 }
 
 for (const [brandId, brand] of Object.entries(brands)) {
@@ -395,11 +519,14 @@ for (const [brandId, brand] of Object.entries(brands)) {
     </header><div class="chapter-grid"></div>`;
     screen.querySelector('.subject').textContent = `BAB ${index + 1} · ${brand.location}`;
     screen.querySelector('.chapter-title').textContent = brand.name;
-    screen.querySelector('.chapter-subtitle').textContent = chapterLabels[index];
+    screen.querySelector('.chapter-subtitle').textContent =
+      index === 1 ? `Analisis Bisnis ${brand.name}` : chapterLabels[index];
     const grid = screen.querySelector('.chapter-grid');
-    if (brandId === 'bake' && index === 0) {
-      screen.classList.add('bake-chapter-one');
-      buildBakeChapterOne(grid);
+    if (index === 0) {
+      screen.classList.add('bmc-chapter');
+      buildChapterOne(grid, brandId);
+    } else if (index === 1) {
+      buildChapterTwo(grid, brandId);
     } else {
       for (const [title, summary] of topics) {
         const article = document.createElement('article');
@@ -420,6 +547,28 @@ for (const [brandId, brand] of Object.entries(brands)) {
   screens.set(gallery.screen.id, gallery.screen);
   galleries.set(gallery.screen.id, gallery);
 }
+
+const closing = document.createElement('section');
+closing.id = 'closing';
+closing.hidden = true;
+closing.inert = true;
+closing.className = 'screen chapter-screen closing-screen';
+closing.setAttribute('aria-labelledby', 'closing-title');
+closing.innerHTML = `
+  <header class="chapter-head">
+    <p class="subject">Penutup</p>
+    <h2 class="chapter-title" id="closing-title" tabindex="-1">Perbandingan Akhir</h2>
+  </header>
+  <div class="chapter-content closing-content">
+    <table class="closing-table" aria-label="Perbandingan kedua brand">
+      <thead><tr><th scope="col">Aspek</th><th scope="col">Bake In Time</th><th scope="col">Space &amp; Time Cube</th></tr></thead>
+      <tbody>${finalComparison.map(([aspect, bake, space]) => `<tr><th scope="row">${aspect}</th><td>${bake}</td><td>${space}</td></tr>`).join('')}</tbody>
+    </table>
+    <p class="comparison-takeaway"><strong>Kesimpulan</strong> Keduanya menjual pengalaman. Bake In Time menonjolkan keterampilan dan hasil karya pelanggan, sedangkan Space &amp; Time Cube menonjolkan eksplorasi visual dan hiburan imersif.</p>
+  </div>`;
+brandScreen.after(closing);
+screens.set('closing', closing);
+
 
 function createFlip(card) {
   const tile = card.closest('.brand-tile');
@@ -526,31 +675,45 @@ function syncPresentationMotion() {
   if (!paused) return;
   flipCards.forEach(flip => flip.settle());
   screenEffects.forEach(effect => effect.finish());
+  interactionEffects.forEach(effect => effect.finish());
 }
 
 function navigateFrom(id) {
-  if (id === 'intro') return { back: null, nextId: 'brands', count: '1 / 2' };
-  if (id === 'brands') return { back: 'intro', nextId: null, count: '2 / 2' };
+  if (id === 'intro') return { back: null, nextId: 'brands', count: 'Pembuka' };
+  if (id === 'brands') return {
+    back: 'intro',
+    nextId: completedBrands.size === 2 ? 'closing' : null,
+    nextLabel: 'Perbandingan akhir',
+    count: 'Pilihan brand'
+  };
+  if (id === 'closing') return { back: closingBack, nextId: null, count: 'Penutup' };
   const { brand, chapter } = screens.get(id).dataset;
-  if (galleries.has(id)) return { back: `${brand}-3`, nextId: null, count: 'Dokumentasi' };
+  if (galleries.has(id)) {
+    const origin = galleryEntryBack.get(id) || `${brand}-3`;
+    if (origin !== `${brand}-3`) return { back: origin, nextId: null, count: 'Dokumentasi' };
+    if (completedBrands.size === 2) return { back: origin, nextId: 'closing', nextLabel: 'Perbandingan akhir', count: 'Dokumentasi' };
+    const other = brand === 'bake' ? 'space' : 'bake';
+    return { back: origin, nextId: `${other}-1`, nextLabel: brands[other].name, count: 'Dokumentasi' };
+  }
   const index = Number(chapter);
   return {
-    back: index === 1 ? 'brands' : `${brand}-${index - 1}`,
+    back: index === 1 ? (chapterEntryBack.get(id) || 'brands') : `${brand}-${index - 1}`,
     nextId: index === 3 ? `${brand}-docs` : `${brand}-${index + 1}`,
+    nextLabel: index === 3 ? 'Dokumentasi' : `Bab ${index + 1}`,
     count: `Bab ${index} / 3`
   };
 }
 
 function updateNavigation() {
-  const { back, nextId, count } = navigateFrom(current);
+  const { back, nextId, nextLabel, count } = navigateFrom(current);
   const inChapters = Boolean(screens.get(current).dataset.brand);
   previous.disabled = movingSlide || !back;
   next.disabled = movingSlide || !nextId;
   next.hidden = !nextId;
-  next.textContent = galleries.has(nextId) ? 'Dokumentasi →' : 'Lanjut →';
+  next.textContent = (nextLabel || 'Lanjut') + ' →';
   documentationMenu.hidden = !inChapters || galleries.has(current) || galleries.has(nextId);
   documentationMenu.disabled = movingSlide;
-  brandMenu.hidden = !inChapters;
+  brandMenu.hidden = !inChapters && current !== 'closing';
   brandMenu.disabled = movingSlide;
   replay.hidden = current !== 'intro';
   slideNumber.textContent = count;
@@ -607,7 +770,8 @@ async function showSlide(id, selectedBrand) {
   const outgoingGallery = galleries.get(current);
   const incomingGallery = galleries.get(id);
   const incoming = screens.get(id);
-  const direction = navigateFrom(current).back === id || id === 'brands' && current !== 'intro' ? -1 : 1;
+  const previousRoute = navigateFrom(current);
+  const direction = previousRoute.back === id || id === 'brands' && current !== 'intro' ? -1 : 1;
   const returnBrand = id === 'brands' ? outgoing.dataset.brand : undefined;
   const flip = flipCards.get(selectedBrand || returnBrand);
   const sourceTitle = selectedBrand ? flip.currentTitle() : returnBrand ? outgoing.querySelector('.chapter-title') : null;
@@ -620,9 +784,17 @@ async function showSlide(id, selectedBrand) {
   if (returnBrand) flipCards.forEach(card => card.reset());
   incoming.hidden = false;
   incoming.style.zIndex = '1';
+  if (id === 'closing') closingBack = current;
+  if (incoming.dataset.chapter === '1' && (selectedBrand || outgoingGallery && previousRoute.nextId === id)) {
+    chapterEntryBack.set(id, current);
+  }
+  if (incomingGallery && previousRoute.back !== id) {
+    galleryEntryBack.set(id, current);
+    if (outgoing.dataset.chapter === '3') completedBrands.add(outgoing.dataset.brand);
+  }
   current = id;
-  updateNavigation();
-
+  incomingGallery?.open(!paused);
+  const footerSwap = transitionFooter(updateNavigation);
   let flight;
   if (!paused && incoming.animate) {
     const targetTitle = selectedBrand ? incoming.querySelector('.chapter-title') : returnBrand ? flip.frontTitle : null;
@@ -636,14 +808,14 @@ async function showSlide(id, selectedBrand) {
       incoming.animate([{ opacity: 0, transform: inbound }, { opacity: 1, transform: 'none' }], { ...group, delay: flight ? 185 : 80 })
     ];
     if (flight) screenEffects.push(flight.effect);
-    const reveal = incoming.querySelectorAll(id === 'brands' ? '.brand-tile' : id === 'bake-1' ? '.chapter-content' : '.chapter-topic');
+    const reveal = incoming.querySelectorAll(id === 'brands' ? '.brand-tile' : ':scope > .chapter-content, :scope > .chapter-grid > .chapter-topic, :scope > .media-wall');
     [...reveal].forEach((item, order) => {
       screenEffects.push(item.animate([
         { opacity: 0, translate: flight && id === 'brands' && item.contains(flip.frontTitle) ? '0 0' : '0 16px' },
         { opacity: 1, translate: '0 0' }
       ], { duration: 425, delay: (flight ? 230 : 130) + order * 80, easing: 'cubic-bezier(.18,.8,.23,1)', fill: 'both' }));
     });
-    await Promise.allSettled(screenEffects.map(animation => animation.finished));
+    await Promise.allSettled([...screenEffects.map(animation => animation.finished), footerSwap]);
   }
 
   outgoing.hidden = true;
@@ -656,23 +828,24 @@ async function showSlide(id, selectedBrand) {
   incoming.inert = false;
   movingSlide = false;
   if (id === 'intro') playIntro();
-  incomingGallery?.open(!paused);
   updateNavigation();
   incoming.querySelector('[tabindex="-1"]').focus({ preventScroll: true });
 }
+
+const transitionFooter = createContentTransition(slideFooter, { resize: true });
 
 previous.addEventListener('click', () => showSlide(navigateFrom(current).back));
 next.addEventListener('click', () => showSlide(navigateFrom(current).nextId));
 brandMenu.addEventListener('click', () => showSlide('brands'));
 documentationMenu.addEventListener('click', () => showSlide(screens.get(current).dataset.brand + '-docs'));
 document.addEventListener('keydown', event => {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target?.closest?.('dialog[open]')) return;
   if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && event.target?.closest?.('select, video')) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     const { back, nextId } = navigateFrom(current);
     showSlide(event.key === 'ArrowLeft' ? back : nextId);
-  } else if (event.key === 'Escape' && screens.get(current).dataset.brand) {
+  } else if (event.key === 'Escape' && (screens.get(current).dataset.brand || current === 'closing')) {
     showSlide('brands');
   }
 });
