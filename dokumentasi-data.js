@@ -21,6 +21,21 @@ const documentationItems = {
       "file": "photo-B-4.jpeg"
     },
     {
+      "type": "photo",
+      "number": 5,
+      "file": "photo-B-5.jpeg"
+    },
+    {
+      "type": "photo",
+      "number": 6,
+      "file": "photo-B-6.jpeg"
+    },
+    {
+      "type": "photo",
+      "number": 7,
+      "file": "photo-B-7.jpeg"
+    },
+    {
       "type": "video",
       "number": 1,
       "file": "video-B-1.mp4"
@@ -211,6 +226,11 @@ const documentationItems = {
       "type": "photo",
       "number": 33,
       "file": "photo-S-33.jpeg"
+    },
+    {
+      "type": "photo",
+      "number": 34,
+      "file": "photo-S-34.jpeg"
     },
     {
       "type": "video",
