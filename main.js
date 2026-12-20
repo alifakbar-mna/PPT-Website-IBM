@@ -414,13 +414,19 @@ function connectPanelTabs(buttons, container, grid) {
   });
 }
 
-function bakeChefStage() {
-  return `<div class="chef-stage" role="group" aria-label="Karakter chef Bake In Time">
-    <img class="chef-portrait" src="assets/bake-chefs.jpg" width="1280" height="853" alt="Empat karakter chef dengan pengocok, sendok, kue, dan kantong dekorasi.">
-    ${bakeChefs.map(({ title, area, line }, index) => {
+function chapterCharacterStage(brandId) {
+  const isBake = brandId === 'bake';
+  const characters = isBake ? bakeChefs : spaceCharacters;
+  const image = isBake
+    ? { file: 'bake-chefs.jpg', alt: 'Empat karakter chef dengan pengocok, sendok, kue, dan kantong dekorasi.', width: 1280, height: 853 }
+    : { file: 'space-and-time.jpeg', alt: 'Empat karakter duduk di bawah langit berbintang dan menunjuk ke arah planet.', width: 1402, height: 1122 };
+  const prefix = isBake ? 'chef-thought' : 'space-thought';
+  return `<div class="chef-stage${isBake ? '' : ' space-character-stage'}" role="group" aria-label="Karakter ${brands[brandId].name}">
+    <img class="chef-portrait" src="assets/${image.file}" width="${image.width}" height="${image.height}" alt="${image.alt}">
+    ${characters.map(({ title, area, line }, index) => {
       const [x, y, width, height] = area.split(' ');
-      return `<span class="chef-zone" data-chef="${index}" tabindex="0" role="img" aria-label="${title}" aria-describedby="chef-thought-${index}" style="--x:${x};--y:${y};--width:${width};--height:${height}"></span>
-      <span class="chef-thought" id="chef-thought-${index}" role="tooltip">${line}</span>`;
+      return `<span class="chef-zone" data-chef="${index}" tabindex="0" role="img" aria-label="${title}" aria-describedby="${prefix}-${index}" style="--x:${x};--y:${y};--width:${width};--height:${height}"></span>
+      <span class="chef-thought" id="${prefix}-${index}" role="tooltip">${line}</span>`;
     }).join('')}
   </div>`;
 }
@@ -438,11 +444,11 @@ function buildChapterOne(grid, brandId) {
       ${views.map((label, index) => `<button type="button" aria-pressed="${index === 0}" aria-controls="${brandId}-view-${index}">${label}</button>`).join('')}
     </nav>
     <div class="chapter-panels">
-    ${narrative.map(({ title, subtitle, paragraphs }, index) => `<article class="chapter-topic bmc-story${isBake && index === 0 ? ' bmc-opening' : ''}" id="${brandId}-view-${index}" ${index ? 'hidden' : ''}>
-      ${isBake && index === 0 ? '<div class="bmc-opening-copy">' : ''}
+    ${narrative.map(({ title, subtitle, paragraphs }, index) => `<article class="chapter-topic bmc-story${index === 0 ? ' bmc-opening' : ''}" id="${brandId}-view-${index}" ${index ? 'hidden' : ''}>
+      ${index === 0 ? '<div class="bmc-opening-copy">' : ''}
       <h3>${title}</h3>${subtitle ? `<p class="bmc-subtitle">${subtitle}</p>` : ''}
       ${paragraphs.map(text => `<p>${text}</p>`).join('')}
-      ${isBake && index === 0 ? `</div>${bakeChefStage()}` : ''}
+      ${index === 0 ? `</div>${chapterCharacterStage(brandId)}` : ''}
     </article>`).join('')}
     <div class="bmc-layout" id="${brandId}-view-${narrative.length}" hidden>
       <div class="bmc-matrix" role="group" aria-label="Sembilan blok Business Model Canvas">
@@ -489,11 +495,13 @@ function buildChapterTopics(grid, brandId, chapter) {
     <div class="chapter-panels">
     ${topics.map((topic, index) => `<section class="comparison-panel" id="${prefix}${index}" ${index ? 'hidden' : ''}>
       <h3>${topic.title}</h3>
-      <div class="${development ? 'chapter-grid' : 'comparison-cards'}">
-        ${topic.points.map(([title, copy], order) => `<article class="chapter-topic comparison-card" data-comparison-brand="${brandId}">
-          <h4>${development ? `${order + 1}. ` : ''}${title}</h4><p>${copy}</p>
-        </article>`).join('')}
-      </div>
+      ${topic.summary
+        ? `<article class="chapter-topic comparison-card" data-comparison-brand="${brandId}"><p>${topic.summary}</p></article>`
+        : `<div class="${development ? 'chapter-grid' : 'comparison-cards'}">
+          ${topic.points.map(([title, copy], order) => `<article class="chapter-topic comparison-card" data-comparison-brand="${brandId}">
+            <h4>${development ? `${order + 1}. ` : ''}${title}</h4><p>${copy}</p>
+          </article>`).join('')}
+        </div>`}
       ${topic.analysis ? `<p class="comparison-takeaway"><strong>Analisis</strong> ${topic.analysis}
         ${topic.source ? `<a class="comparison-source" href="${topic.source.url}" target="_blank" rel="noopener noreferrer">${topic.source.title} ↗</a>` : ''}
       </p>` : ''}

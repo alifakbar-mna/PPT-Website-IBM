@@ -609,3 +609,18 @@ button:not(:disabled):active { transform: translateY(1px) scale(.97); }
 @keyframes preview-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
 .motion-off button, .motion-off .gallery-preview::backdrop { transition: none; animation: none; }
 .motion-off button:not(:disabled):active, .motion-off .bmc-matrix button:hover { transform: none; }
+
+[data-brand="space"] .bmc-opening {
+  border-left-color: #cabdff;
+  background: radial-gradient(ellipse at 83% 45%, #4c3f816b, transparent 66%), #211a36f7;
+}
+[data-brand="space"] .bmc-opening :is(h3, .bmc-subtitle) { color: #e6dcff; }
+.space-character-stage { aspect-ratio: 1402 / 1122; max-width: 47dvh; }
+.space-character-stage .chef-portrait { -webkit-mask-image: none; mask-image: none; }
+.space-character-stage .chef-zone:focus-visible { outline-color: #ded1ff; }
+.space-character-stage .chef-thought {
+  background: #f1eaff; border-color: #cfc1ff; color: #271b47;
+}
+.space-character-stage .chef-thought::before,
+.space-character-stage .chef-thought::after { background: #f1eaff; }
+.space-character-stage .chef-zone[data-chef="1"] + .chef-thought { top: 38%; }

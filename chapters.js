@@ -16,6 +16,13 @@ const bakeChefs = [
   { title: 'Chef Dekorasi', area: '67% 37% 27% 57%', line: 'Bagian paling seru adalah menikmati hasil buatanmu sendiri.' }
 ];
 
+const spaceCharacters = [
+  { title: 'Karakter di kiri', area: '8% 26% 34% 66%', line: 'Lihat cahaya itu! Rasanya seperti sedang menjelajahi dunia lain.' },
+  { title: 'Karakter di atas', area: '44% 4% 28% 35%', line: 'Penasaran seperti apa efek 3D di Fantasy Cinema!' },
+  { title: 'Karakter di tengah', area: '43% 40% 28% 59%', line: 'Aku mau coba foto dari sudut ini. Cahayanya beda!' },
+  { title: 'Karakter di kanan', area: '72% 31% 26% 67%', line: 'Tema ruangannya beda-beda. Yuk, lihat yang berikutnya!' }
+];
+
 const bakeChapterOne = {
   narrative: [
     {
@@ -283,6 +290,11 @@ const chapterThree = {
         ['Tambah aktivitas dan paket', 'Uji permainan sensor gerak, proyeksi interaktif, atau tantangan digital. Susun paket tiket dengan akses tambahan agar pengunjung punya pilihan sesuai nilai yang dicari.'],
         ['Susun tema dan puncak kunjungan', 'Beri identitas berbeda untuk tiap area. Susun alur dari pengenalan, eksplorasi, dan interaksi hingga instalasi penutup sebagai puncak. Perbarui tema berkala untuk mendorong kunjungan ulang.']
       ]
+    },
+    {
+      tab: 'Kesimpulan',
+      title: 'Kesimpulan Bab 3 – Space & Time Cube',
+      summary: 'Secara keseluruhan, Space & Time Cube menawarkan konsep hiburan digital imersif yang menarik melalui perpaduan teknologi, visual, dan instalasi interaktif. Namun, masih terdapat beberapa aspek yang perlu ditingkatkan, terutama dari segi kualitas visual, variasi aktivitas, serta kesesuaian pengalaman yang diberikan dengan harga tiket. Melalui peningkatan teknologi visual, penambahan aktivitas interaktif, dan pengembangan variasi tema, Space & Time Cube diharapkan dapat memberikan pengalaman yang lebih beragam, menarik, dan berkesan bagi pengunjung. Dengan demikian, kualitas layanan dan nilai pengalaman yang ditawarkan dapat semakin sesuai dengan ekspektasi pelanggan.'
     }
   ]
 };
