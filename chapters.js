@@ -5,32 +5,8 @@ const chapterLabels = [
 ];
 
 const brands = {
-  bake: {
-    name: 'Bake in Time',
-    location: 'G-Walk · Surabaya',
-    chapters: [
-      null,
-      null,
-      [
-        ['Instruksi pemula', 'Jika banyak peserta berhenti di langkah yang sama, uji kartu resep visual. Ukur permintaan bantuan per sesi.'],
-        ['Waktu tunggu alat', 'Jika alat dipakai bersamaan, uji pengaturan giliran berdasarkan resep. Catat durasi antrean sebelum dan sesudah.'],
-        ['Alasan untuk kembali', 'Uji rotasi resep dan jalur kelas pemula ke lanjutan. Pantau apakah pelanggan memesan sesi berikutnya.']
-      ]
-    ]
-  },
-  space: {
-    name: 'Space & Time Cube',
-    location: 'Tunjungan Plaza 6 · Surabaya',
-    chapters: [
-      null,
-      null,
-      [
-        ['Antrean instalasi', 'Jika antrean terkonsentrasi di zona foto tertentu, uji alokasi masuk per slot dan ukur waktu tunggu.'],
-        ['Orientasi pengunjung', 'Jika pengunjung sering bertanya arah, uji peta rute dan instruksi interaksi. Catat pertanyaan per slot.'],
-        ['Alasan untuk kembali', 'Uji satu instalasi dengan tema bergilir. Pantau kunjungan ulang saat tema berikutnya dirilis.']
-      ]
-    ]
-  }
+  bake: { name: 'Bake in Time', location: 'G-Walk · Surabaya' },
+  space: { name: 'Space & Time Cube', location: 'Tunjungan Plaza 6 · Surabaya' }
 };
 
 const bakeChefs = [
@@ -153,11 +129,33 @@ const bakeChapterTwo = [
 ];
 
 const spaceChapterOne = {
-  narrative: [{
-    label: 'Ringkasan bisnis',
-    title: 'Hiburan Digital Imersif',
-    paragraphs: ['Model bisnis Space & Time Cube berfokus pada pengalaman visual, eksplorasi ruangan tematik, dan interaksi dengan teknologi. Pengunjung menikmati instalasi digital, permainan cahaya, spot foto, dan Fantasy Cinema di Tunjungan Plaza 6.']
-  }],
+  narrative: [
+    {
+      label: 'Behind The Experience',
+      title: 'Behind The Experience',
+      subtitle: 'Mengapa Space & Time Cube?',
+      paragraphs: [
+        'Melihat bagaimana perpaduan teknologi digital, instalasi visual, dan kreativitas mampu berkembang menjadi sebuah pengalaman hiburan imersif yang memiliki daya tarik tersendiri bagi pengunjung.'
+      ]
+    },
+    {
+      label: 'Awal kunjungan',
+      title: 'THE BEGINNING OF OUR VISIT',
+      paragraphs: [
+        'Berawal dari keinginan untuk mencoba pengalaman hiburan yang berbeda dari aktivitas sehari-hari, kami memutuskan mengunjungi Space & Time Cube yang berlokasi di Tunjungan Plaza 6, Surabaya. Tempat ini menawarkan pengalaman eksplorasi ruang digital dengan berbagai instalasi visual, permainan cahaya, dan efek interaktif.',
+        'Pada kunjungan tersebut, kami mencoba menjelajahi berbagai ruangan tematik, menikmati pengalaman Fantasy Cinema, serta mengabadikan momen di berbagai spot menarik. Kunjungan ini menjadi kesempatan bagi kami untuk melihat bagaimana teknologi dan hiburan dapat dikemas menjadi sebuah pengalaman yang berbeda.'
+      ]
+    },
+    {
+      label: 'Konteks bisnis',
+      title: 'THE BUSINESS CONTEXT',
+      subtitle: 'From Entertainment to Experience',
+      paragraphs: [
+        'Industri hiburan mulai berkembang dari sekadar menyediakan fasilitas rekreasi menjadi menciptakan pengalaman yang lebih interaktif dan berkesan bagi pelanggan. Space & Time Cube menjadi salah satu contoh bisnis yang menggabungkan teknologi digital, seni visual, dan hiburan dalam satu tempat.',
+        'Melalui konsep ini, pengunjung tidak hanya berperan sebagai penonton, tetapi juga terlibat langsung dalam mengeksplorasi berbagai instalasi dan menikmati pengalaman visual yang ditawarkan. Inilah yang menjadi dasar ketertarikan kami untuk membedah anatomi model bisnis Space & Time Cube.'
+      ]
+    }
+  ],
   blocks: [
     {
       key: 'segments', title: 'Customer Segments', label: 'Segmen Pelanggan',
@@ -245,3 +243,46 @@ const finalComparison = [
   ['Pendapatan utama', 'Biaya kelas baking, bahan, dan fasilitas dalam paket.', 'Tiket Main Hall, Fantasy Cinema, atau paket kombinasi.'],
   ['Promosi organik', 'Konten proses baking dan hasil karya pelanggan.', 'Konten spot foto, pencahayaan, dan ruangan tematik.']
 ];
+
+const chapterThree = {
+  bake: [
+    {
+      tab: 'Kelemahan',
+      title: 'Weaknesses & Pain Points',
+      points: [
+        ['Antrean oven', 'Saat ramai, jumlah oven terbatas dan pengunjung harus bergantian. Waktu tunggu memperpanjang proses baking dan berpotensi mengurangi kepuasan pelanggan.'],
+        ['Segmen pasar sempit', 'DIY baking terutama menarik pelanggan yang menyukai baking atau memasak. Jangkauan pasar dapat terbatas, dan sebagian pelanggan mungkin hanya datang sekali.'],
+        ['Instruktur terbatas', 'Ketika banyak pengunjung datang bersamaan, bantuan instruktur bisa lebih lama, terutama bagi pemula yang perlu pendampingan.']
+      ]
+    },
+    {
+      tab: 'Pengembangan',
+      title: 'Areas for Development',
+      points: [
+        ['Tambah kapasitas dan atur giliran oven', 'Sesuaikan jumlah oven dengan kapasitas pengunjung atau jadwalkan slot pemakaian. Pengaturan waktu memanggang dapat mengurangi antrean saat ramai.'],
+        ['Variasikan aktivitas', 'Tawarkan kelas desain kue, cookie painting, atau lokakarya menghias dessert. Pilihan ini dapat menjangkau keluarga, pasangan, dan kelompok teman yang tertarik pada kegiatan kreatif.'],
+        ['Perkuat pendampingan', 'Sesuaikan jumlah instruktur saat ramai dan bagi peserta berdasarkan sesi. Tambahkan tutorial visual singkat atau panduan langkah demi langkah melalui kode QR.']
+      ]
+    }
+  ],
+  space: [
+    {
+      tab: 'Kelemahan',
+      title: 'Weaknesses & Pain Points',
+      points: [
+        ['Visual dan pencahayaan', 'Saat observasi, beberapa visual terlihat buram dan sebagian area terlalu gelap. Kondisi ini mengurangi kualitas pengalaman imersif.'],
+        ['Nilai pengalaman dibanding tiket', 'Jumlah area permainan dan aktivitas terasa terbatas dibandingkan harga tiket. Hal ini berpotensi menimbulkan kesenjangan antara biaya dan nilai yang dirasakan pengunjung.'],
+        ['Tema visual berulang', 'Beberapa instalasi lampu dan LED memberi pengalaman serupa. Menjelang akhir rute, variasi berkurang dan kunjungan kehilangan kejutan atau penutup yang kuat.']
+      ]
+    },
+    {
+      tab: 'Pengembangan',
+      title: 'Areas for Development',
+      points: [
+        ['Tingkatkan perangkat visual', 'Evaluasi layar proyeksi, resolusi gambar, dan pencahayaan per area. Lakukan pemeliharaan dan kalibrasi berkala agar tampilan tetap tajam dan jelas.'],
+        ['Tambah aktivitas dan paket', 'Uji permainan sensor gerak, proyeksi interaktif, atau tantangan digital. Susun paket tiket dengan akses tambahan agar pengunjung punya pilihan sesuai nilai yang dicari.'],
+        ['Susun tema dan puncak kunjungan', 'Beri identitas berbeda untuk tiap area. Susun alur dari pengenalan, eksplorasi, dan interaksi hingga instalasi penutup sebagai puncak. Perbarui tema berkala untuk mendorong kunjungan ulang.']
+      ]
+    }
+  ]
+};

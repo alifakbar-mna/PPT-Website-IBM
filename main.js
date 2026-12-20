@@ -428,7 +428,6 @@ function bakeChefStage() {
 function buildChapterOne(grid, brandId) {
   const isBake = brandId === 'bake';
   const { narrative, blocks } = isBake ? bakeChapterOne : spaceChapterOne;
-  const defaultView = isBake ? 0 : narrative.length;
   const detailId = brandId + '-bmc-detail';
   const views = [...narrative.map(({ label }) => label), 'Matriks BMC'];
   const layoutOrder = ['partners', 'activities', 'value', 'relationships', 'segments', 'resources', 'channels', 'cost', 'revenue'];
@@ -436,16 +435,16 @@ function buildChapterOne(grid, brandId) {
   grid.className = 'chapter-content bake-bmc';
   grid.innerHTML = `
     <nav class="bmc-nav" aria-label="Bagian Bab 1">
-      ${views.map((label, index) => `<button type="button" aria-pressed="${index === defaultView}" aria-controls="${brandId}-view-${index}">${label}</button>`).join('')}
+      ${views.map((label, index) => `<button type="button" aria-pressed="${index === 0}" aria-controls="${brandId}-view-${index}">${label}</button>`).join('')}
     </nav>
     <div class="chapter-panels">
-    ${narrative.map(({ title, subtitle, paragraphs }, index) => `<article class="chapter-topic bmc-story${isBake && index === 0 ? ' bmc-opening' : ''}" id="${brandId}-view-${index}" ${index === defaultView ? '' : 'hidden'}>
+    ${narrative.map(({ title, subtitle, paragraphs }, index) => `<article class="chapter-topic bmc-story${isBake && index === 0 ? ' bmc-opening' : ''}" id="${brandId}-view-${index}" ${index ? 'hidden' : ''}>
       ${isBake && index === 0 ? '<div class="bmc-opening-copy">' : ''}
       <h3>${title}</h3>${subtitle ? `<p class="bmc-subtitle">${subtitle}</p>` : ''}
       ${paragraphs.map(text => `<p>${text}</p>`).join('')}
       ${isBake && index === 0 ? `</div>${bakeChefStage()}` : ''}
     </article>`).join('')}
-    <div class="bmc-layout" id="${brandId}-view-${narrative.length}" ${defaultView === narrative.length ? '' : 'hidden'}>
+    <div class="bmc-layout" id="${brandId}-view-${narrative.length}" hidden>
       <div class="bmc-matrix" role="group" aria-label="Sembilan blok Business Model Canvas">
         ${orderedBlocks.map(({ key, label }) => `<button type="button" data-block="${key}" aria-pressed="${key === 'value'}" aria-controls="${detailId}">${label}</button>`).join('')}
       </div>
@@ -478,31 +477,32 @@ function buildChapterOne(grid, brandId) {
   }));
 }
 
-function buildChapterTwo(grid, brandId) {
-  const prefix = brandId + '-analysis-';
-  const topics = brandId === 'bake' ? bakeChapterTwo : spaceChapterTwo;
+function buildChapterTopics(grid, brandId, chapter) {
+  const development = chapter === 3;
+  const prefix = brandId + (development ? '-development-' : '-analysis-');
+  const topics = development ? chapterThree[brandId] : brandId === 'bake' ? bakeChapterTwo : spaceChapterTwo;
   grid.className = 'chapter-content chapter-comparison';
   grid.innerHTML = `
-    <nav class="bmc-nav comparison-nav" aria-label="Topik Bab 2">
+    <nav class="bmc-nav comparison-nav" aria-label="Topik Bab ${chapter}">
       ${topics.map(({ tab }, index) => `<button type="button" aria-pressed="${index === 0}" aria-controls="${prefix}${index}">${tab}</button>`).join('')}
     </nav>
     <div class="chapter-panels">
     ${topics.map((topic, index) => `<section class="comparison-panel" id="${prefix}${index}" ${index ? 'hidden' : ''}>
       <h3>${topic.title}</h3>
-      <div class="comparison-cards">
-        ${topic.points.map(([title, copy]) => `<article class="chapter-topic comparison-card" data-comparison-brand="${brandId}">
-          <h4>${title}</h4><p>${copy}</p>
+      <div class="${development ? 'chapter-grid' : 'comparison-cards'}">
+        ${topic.points.map(([title, copy], order) => `<article class="chapter-topic comparison-card" data-comparison-brand="${brandId}">
+          <h4>${development ? `${order + 1}. ` : ''}${title}</h4><p>${copy}</p>
         </article>`).join('')}
       </div>
-      <p class="comparison-takeaway"><strong>Analisis</strong> ${topic.analysis}
+      ${topic.analysis ? `<p class="comparison-takeaway"><strong>Analisis</strong> ${topic.analysis}
         ${topic.source ? `<a class="comparison-source" href="${topic.source.url}" target="_blank" rel="noopener noreferrer">${topic.source.title} ↗</a>` : ''}
-      </p>
+      </p>` : ''}
     </section>`).join('')}</div>`;
   connectPanelTabs([...grid.querySelectorAll('.comparison-nav button')], grid.querySelector('.chapter-panels'), grid);
 }
 
 for (const [brandId, brand] of Object.entries(brands)) {
-  brand.chapters.forEach((topics, index) => {
+  chapterLabels.forEach((chapterLabel, index) => {
     const id = `${brandId}-${index + 1}`;
     const screen = document.createElement('section');
     screen.id = id;
@@ -520,24 +520,13 @@ for (const [brandId, brand] of Object.entries(brands)) {
     screen.querySelector('.subject').textContent = `BAB ${index + 1} · ${brand.location}`;
     screen.querySelector('.chapter-title').textContent = brand.name;
     screen.querySelector('.chapter-subtitle').textContent =
-      index === 1 ? `Analisis Bisnis ${brand.name}` : chapterLabels[index];
+      index === 1 ? `Analisis Bisnis ${brand.name}` : chapterLabel;
     const grid = screen.querySelector('.chapter-grid');
     if (index === 0) {
       screen.classList.add('bmc-chapter');
       buildChapterOne(grid, brandId);
-    } else if (index === 1) {
-      buildChapterTwo(grid, brandId);
     } else {
-      for (const [title, summary] of topics) {
-        const article = document.createElement('article');
-        const heading = document.createElement('h3');
-        const paragraph = document.createElement('p');
-        article.className = 'chapter-topic';
-        heading.textContent = title;
-        paragraph.textContent = summary;
-        article.append(heading, paragraph);
-        grid.append(article);
-      }
+      buildChapterTopics(grid, brandId, index + 1);
     }
     brandScreen.after(screen);
     screens.set(id, screen);
